@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI Podcast Generator
 
-## Getting Started
+A local-first podcast generator built with Next.js, a local Qwen2.5 7B LLM, [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx)  text-to-speech, and ffmpeg audio merging.
 
-First, run the development server:
+The app turns a topic into a two-speaker podcast script, lets you choose Kokoro voices for each speaker, synthesizes each segment locally, and produces a downloadable MP3.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- Topic-to-script generation with a local OpenAI-compatible LLM endpoint.
+- Host and guest voice dropdowns backed by Kokoro voice IDs.
+- Segment preview with selected speaker voices.
+- Local Kokoro TTS synthesis through the backend server.
+- ffmpeg-based audio merge into a final podcast file.
+
+## Project Structure
+
+```text
+app/                 Next.js app and API routes
+components/          UI components
+lib/                 Shared types, voice options, and LLM helpers
+public/podcasts/     Generated podcast output
+tts-server/          FastAPI Kokoro TTS backend
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Requirements
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Node.js | Bun js
+- Python with `uv` for the TTS server
+- ffmpeg installed and available on your PATH
+- Local OpenAI-compatible LLM server running Qwen2.5 7B
+- `kokoro-v0_19.onnx` and `voices.bin` in `tts-server/`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See [AI_AND_KOKORO_FILES.md](./AI_AND_KOKORO_FILES.md) for the model files and ports used by the project.
 
-## Learn More
+## Frontend Setup
 
-To learn more about Next.js, take a look at the following resources:
+Install dependencies:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm install | bun install 
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Start the Next.js app:
 
-## Deploy on Vercel
+```bash
+npm run dev | bun run dev
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Open:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+http://localhost:3000
+```
+
+## Backend Setup
+
+The Kokoro TTS backend setup lives in [tts-server/README.md](./tts-server/README.md).
+
+Start the backend before generating audio so `/api/generate-audio` can call:
+
+```text
+http://localhost:8000/synthesize
+```
+
+## Local LLM Setup
+
+Run Qwen2.5 7B in LM Studio or another OpenAI-compatible server at:
+
+```text
+http://localhost:1234/v1
+```
+
+The frontend API route uses `lib/llm.ts` to request script JSON from that local endpoint.
+
+## Scripts
+
+```bash
+bun run dev
+```
+
+Note: production builds also compile API routes. If `uuid` is missing, install it or replace the merge route ID generation before building.

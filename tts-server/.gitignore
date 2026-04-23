@@ -1,0 +1,5 @@
+/tts-server/*.onnx
+/tts-server/*.bin
+/tts-server/voices.bin
+/tts-server/ai-gen-podcast/
+/tts-server//home/neon/Desktop/local_audio_lab/tts-server/__pycache__
